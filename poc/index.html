@@ -1,0 +1,131 @@
+<!doctype html>
+<!--
+  ShopWell · PoC (Stufe 1, P-11). Wegwerfcode.
+  Prüft: Öffnet ein iOS-Kurzbefehl diese Seite, und bleiben die Werte im Browser-Speicher erhalten?
+  Geschrieben von Claude auf Wunsch von Niklas (11.12.2026), offengelegt nach P-08.
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopWell PoC</title>
+  <style>
+    body { font: 18px/1.4 -apple-system, system-ui, sans-serif; max-width: 32rem; margin: 0 auto; padding: 1rem; }
+    .gross { font-size: 2.2rem; font-weight: 700; }
+    input, button { font-size: 1rem; padding: .5rem; }
+    small { color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Pause</h1>
+  <p>Dein Spielraum bis Monatsende:<br><span class="gross" id="spielraum">–</span></p>
+
+  <p>
+    <label>Neuer Wert in € <input id="eingabe" type="number" inputmode="decimal" step="0.01"></label>
+    <button id="speichern">Speichern</button>
+  </p>
+
+  <h2>Pausen gesehen: <span id="anzahl">0</span></h2>
+  <ol id="liste" reversed></ol>
+
+  <p><button id="zuruecksetzen">Alles löschen</button></p>
+  <p><small id="geraet"></small></p>
+
+  <script>
+    // Schlüssel im Speicher. Ein Präfix verhindert Konflikte mit anderen Seiten auf derselben Domain.
+    const SCHLUESSEL_EREIGNISSE = "shopwell.poc.ereignisse";
+    const SCHLUESSEL_SPIELRAUM = "shopwell.poc.spielraum";
+
+    // --- Speicher: alle Zugriffe an einer Stelle (im MVP wird daraus src/speicher/) ---
+
+    function leseEreignisse() {
+      try {
+        const text = localStorage.getItem(SCHLUESSEL_EREIGNISSE); // null, wenn noch nichts da ist
+        return text ? JSON.parse(text) : [];
+      } catch (fehler) {
+        // z. B. privates Surfen oder beschädigter Inhalt: Seite soll trotzdem laufen
+        console.warn("Ereignisse nicht lesbar", fehler);
+        return [];
+      }
+    }
+
+    function schreibeEreignisse(ereignisse) {
+      try {
+        localStorage.setItem(SCHLUESSEL_EREIGNISSE, JSON.stringify(ereignisse)); // speichert nur Text
+      } catch (fehler) {
+        console.warn("Ereignisse nicht speicherbar", fehler);
+      }
+    }
+
+    function leseSpielraum() {
+      try {
+        const text = localStorage.getItem(SCHLUESSEL_SPIELRAUM);
+        return text === null ? null : Number(text);
+      } catch {
+        return null;
+      }
+    }
+
+    function schreibeSpielraum(betrag) {
+      try { localStorage.setItem(SCHLUESSEL_SPIELRAUM, String(betrag)); } catch {}
+    }
+
+    // --- Anzeige ---
+
+    const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+    const uhrzeit = new Intl.DateTimeFormat("de-DE", { dateStyle: "short", timeStyle: "medium" });
+
+    function zeigeAn() {
+      const spielraum = leseSpielraum();
+      document.getElementById("spielraum").textContent = spielraum === null ? "noch nicht eingetragen" : euro.format(spielraum);
+
+      const ereignisse = leseEreignisse();
+      document.getElementById("anzahl").textContent = ereignisse.length;
+
+      const liste = document.getElementById("liste");
+      liste.replaceChildren(); // alte Einträge entfernen
+      for (const e of [...ereignisse].reverse()) { // neueste oben
+        const li = document.createElement("li");
+        // textContent statt innerHTML: "quelle" kommt aus der URL und könnte Schadcode enthalten
+        li.textContent = `${uhrzeit.format(new Date(e.zeit))} · ${e.quelle}`;
+        liste.append(li);
+      }
+    }
+
+    // --- Ablauf beim Öffnen der Seite ---
+
+    // Woher kommt der Aufruf? Der Kurzbefehl öffnet die URL mit ?quelle=kurzbefehl.
+    const quelle = new URLSearchParams(location.search).get("quelle") ?? "hand";
+
+    // Rohe Ereignisse speichern statt eines Zählers: zeigt Zeitpunkt und Herkunft,
+    // macht doppelte Aufrufe sichtbar, jede Kennzahl lässt sich später daraus berechnen.
+    const ereignisse = leseEreignisse();
+    ereignisse.push({ zeit: new Date().toISOString(), quelle });
+    schreibeEreignisse(ereignisse);
+
+    document.getElementById("speichern").addEventListener("click", () => {
+      const betrag = document.getElementById("eingabe").valueAsNumber; // NaN, wenn leer oder ungültig
+      if (Number.isNaN(betrag)) return;
+      schreibeSpielraum(betrag); // negativ ist erlaubt (Kernglossar: Spielraum kann negativ sein)
+      document.getElementById("eingabe").value = "";
+      zeigeAn();
+    });
+
+    document.getElementById("zuruecksetzen").addEventListener("click", () => {
+      if (!confirm("Spielraum und alle Ereignisse löschen?")) return;
+      try {
+        localStorage.removeItem(SCHLUESSEL_EREIGNISSE);
+        localStorage.removeItem(SCHLUESSEL_SPIELRAUM);
+      } catch {}
+      zeigeAn();
+    });
+
+    // Für das Testprotokoll: Gerät und Modus
+    const alsHomeBildschirmApp = window.navigator.standalone === true;
+    document.getElementById("geraet").textContent =
+      `${navigator.userAgent} · ${alsHomeBildschirmApp ? "Home-Bildschirm-App" : "Browser"}`;
+
+    zeigeAn();
+  </script>
+</body>
+</html>
