@@ -1,36 +1,31 @@
 <!doctype html>
 <!--
-  ShopWell · Prototyp (Stufe 3, P-11). Web-App ohne Server: Alle Angaben bleiben im Browser auf diesem Gerät.
-  Code von Claude auf Wunsch von Niklas (23.12.2026), offengelegt nach P-08.
+  ShopWell · Prototyp (Stufe 3, P-11, P-17). Web-App ohne Server: Alle Angaben bleiben im Browser auf diesem Gerät.
+  Design nach den Pitch-Wireframes. Code von Claude auf Wunsch von Niklas, offengelegt nach P-08.
 -->
 <html lang="de">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#1f5f5b">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f5f0">
   <meta name="description" content="ShopWell: Spielraum, Raten und Umschläge im Überblick – vor dem Kauf.">
   <title>ShopWell</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23ff8a4c' stroke='%2323272b' stroke-width='6'/%3E%3Crect x='31' y='35' width='11' height='19' rx='5.5' fill='%2323272b'/%3E%3Crect x='58' y='35' width='11' height='19' rx='5.5' fill='%2323272b'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="src/ui/app.css">
 </head>
 <body>
-  <header class="kopf">
-    <a href="#/" class="marke">ShopWell</a>
-    <span class="unterzeile">Pause before you pay · Prototyp</span>
-  </header>
-
   <main id="inhalt" tabindex="-1">
     <noscript><p class="karte">ShopWell braucht JavaScript.</p></noscript>
   </main>
 
   <div id="meldung" role="status" aria-live="polite" hidden></div>
 
-  <nav aria-label="Hauptnavigation">
-    <a href="#/" data-nav=""><span aria-hidden="true">◎</span>Übersicht</a>
-    <a href="#/umschlaege" data-nav="umschlaege"><span aria-hidden="true">✉︎</span>Umschläge</a>
-    <a href="#/raten" data-nav="raten"><span aria-hidden="true">▤</span>Raten</a>
-    <a href="#/umsaetze" data-nav="umsaetze"><span aria-hidden="true">⇅</span>Umsätze</a>
-    <a href="#/mehr" data-nav="mehr"><span aria-hidden="true">⋯</span>Mehr</a>
+  <nav class="leiste" aria-label="Hauptnavigation">
+    <a href="#/" data-nav="">Übersicht</a>
+    <a href="#/raten" data-nav="raten">Raten</a>
+    <a href="#/merkliste" data-nav="merkliste">Merkliste</a>
+    <a href="#/profil" data-nav="profil">Profil</a>
   </nav>
 
   <script type="module" src="src/ui/app.js"></script>

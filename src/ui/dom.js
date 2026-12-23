@@ -85,9 +85,61 @@ export function istIPhone() {
   return /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
 
-/** Balken ohne Warnfarbe (CD8 niedrig, M-E8): zeigt nur den Anteil. */
-export function balken(anteil, beschriftung) {
+/** Balken ohne Warnfarbe (CD8 niedrig, M-E8): zeigt nur den Anteil. Orange nur für den Shopping-Umschlag. */
+export function balken(anteil, beschriftung, orange = false) {
   const p = Math.max(0, Math.min(1, anteil || 0));
   return h("div", { class: "balken", role: "img", "aria-label": beschriftung },
-    h("div", { class: `balken-fuell${anteil > 1 ? " ueber" : ""}`, style: `width:${Math.round(p * 100)}%` }));
+    h("div", { class: `balken-fuell${orange ? " orange" : ""}`, style: `width:${Math.round(p * 100)}%` }));
+}
+
+const SVG = "http://www.w3.org/2000/svg";
+function s(tag, attrs) {
+  const el = document.createElementNS ? document.createElementNS(SVG, tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+  return el;
+}
+
+/**
+ * Das ShopWell-Maskottchen aus den Pitch-Wireframes: orangefarbener Kreis mit Augen, Wangen und Füßen.
+ * klein = nur Gesicht (Avatar oben rechts). zaehler = Zahl im schwarzen Kreis (Pausen heute).
+ */
+export function maskottchen(groesse = 160, { klein = false, zaehler = null, label = "ShopWell-Maskottchen" } = {}) {
+  const svg = s("svg", { viewBox: klein ? "0 0 100 100" : "0 0 100 112", width: groesse, height: klein ? groesse : Math.round(groesse * 1.12), role: "img", "aria-label": label });
+  if (!klein) {
+    svg.append(s("ellipse", { cx: 36, cy: 101, rx: 9, ry: 6, fill: "#ff8a4c", stroke: "#23272b", "stroke-width": 2.5 }),
+      s("ellipse", { cx: 64, cy: 101, rx: 9, ry: 6, fill: "#ff8a4c", stroke: "#23272b", "stroke-width": 2.5 }));
+  }
+  svg.append(s("circle", { cx: 50, cy: 50, r: klein ? 44 : 46, fill: "#ff8a4c", stroke: "#23272b", "stroke-width": klein ? 6 : 2.5 }));
+  if (klein) {
+    svg.append(s("rect", { x: 31, y: 35, width: 11, height: 19, rx: 5.5, fill: "#23272b" }), s("rect", { x: 58, y: 35, width: 11, height: 19, rx: 5.5, fill: "#23272b" }));
+  } else {
+    svg.append(s("rect", { x: 34, y: 30, width: 8, height: 26, rx: 4, fill: "#23272b" }), s("rect", { x: 58, y: 30, width: 8, height: 26, rx: 4, fill: "#23272b" }),
+      s("circle", { cx: 28, cy: 63, r: 5, fill: "#ffb995" }), s("circle", { cx: 72, cy: 63, r: 5, fill: "#ffb995" }));
+  }
+  const huelle = h("span", { class: "maskottchen" }, svg);
+  if (zaehler) huelle.append(h("span", { class: "zaehler", "aria-label": `${zaehler}. Pause heute` }, String(zaehler)));
+  return huelle;
+}
+
+/** Schalter wie unter iOS. */
+export function schalter(label, an, beiAenderung) {
+  const eingabe = h("input", { type: "checkbox", role: "switch", checked: !!an, "aria-label": label, onchange: (e) => beiAenderung(e.target.checked) });
+  return h("label", { class: "schalter-zeile" }, h("span", {}, label), h("span", { class: "schalter" }, eingabe, h("span", {})));
+}
+
+/** Runder Avatar mit Anfangsbuchstaben. */
+export function avatar(text, pfirsich = false) {
+  const b = String(text || "?").trim().charAt(0).toUpperCase() || "?";
+  return h("span", { class: `avatar${pfirsich ? " pfirsich" : ""}`, "aria-hidden": "true" }, b);
+}
+
+/** Kopf einer Unterseite mit Zurück-Link. */
+export function unterkopf(titel, zurueckHref = "#/", zurueckText = "Übersicht") {
+  return h("div", {}, h("a", { class: "zurueck", href: zurueckHref }, `‹ ${zurueckText}`),
+    h("div", { class: "seitenkopf" }, h("h1", {}, titel)));
+}
+
+/** Abschnitt mit Serifen-Überschrift und Link rechts (wie „Nächste Raten · Alle“). */
+export function abschnitt(titel, rechts, ...inhalt) {
+  return h("section", { class: "abschnitt" }, h("div", { class: "abschnitt-kopf" }, h("h2", {}, titel), rechts || null), ...inhalt);
 }

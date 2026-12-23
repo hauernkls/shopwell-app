@@ -21,12 +21,22 @@ export function leererZustand() {
       betraegeImKalender: false,
       kurzbefehl: { schritte: {}, apps: [], letzteUebertragung: null, letzterInhalt: null, ausstehend: null },
       letzteSicherung: null,
+      name: "",
+      kaufpauseAb: 5000, // Bedenkzeit vorschlagen ab diesem Preis (Cent); null = aus
+      zeigeStunden: true, // Preis in Arbeitsstunden zeigen
+      umschlagInMitteilung: true, // Shopping-Umschlag in der Mitteilung
+      ersterStart: null,
+      einrichtung: { fertig: false, schritt: 0 },
+      zaehler: { kaufPruefen: 0, uebertragungen: 0, aktiveTage: [] },
     },
     einkommen: [], // [{ id, bezeichnung, betrag, rhythmus, ersteFaelligkeit, ende? }]
     verpflichtungen: [], // [{ id, art, bezeichnung, glaeubiger, betrag, rhythmus, ersteFaelligkeit, anzahl?, ende?, preis?, quelle, status: { datum: "gezahlt"|"offen" } }]
     umschlaege: [], // [{ id, name, planbetrag }]
     umsaetze: [], // [{ id, datum, betrag, gegenpartei, text, umschlagId?, verknuepfung?, quelle: "csv"|"hand", schluessel?, importId? }]
     importe: [], // [{ id, datum, dateiname, anzahl }]
+    pausen: [], // [{ id, zeitpunkt, datum, app, absicht, notiz, ausgang: "fortgesetzt"|"nicht_geoeffnet"|"aufgeschoben"|null }]
+    kaufentscheidungen: [], // [{ id, zeitpunkt, datum, was, preis, bedarf, zahlungsart, ergebnis, pauseId, stand, bedenkzeitId? }]
+    bedenkzeiten: [], // [{ id, eroeffnetVon, was, preis, bedarf, beginn, pruefTermin, begruendung, beendetDurch, beendetAm }]
   };
 }
 
@@ -37,7 +47,11 @@ export function migriere(roh) {
   const z = { ...leer, ...roh };
   z.einstellungen = { ...leer.einstellungen, ...(roh.einstellungen || {}) };
   z.einstellungen.kurzbefehl = { ...leer.einstellungen.kurzbefehl, ...(roh.einstellungen?.kurzbefehl || {}) };
-  for (const feld of ["einkommen", "verpflichtungen", "umschlaege", "umsaetze", "importe"]) {
+  z.einstellungen.zaehler = { ...leer.einstellungen.zaehler, ...(roh.einstellungen?.zaehler || {}) };
+  z.einstellungen.einrichtung = { ...leer.einstellungen.einrichtung, ...(roh.einstellungen?.einrichtung || {}) };
+  // Wer schon mit v0.3.0 gearbeitet hat, braucht die Ersteinrichtung nicht.
+  if (!roh.einstellungen?.einrichtung && roh.einstellungen?.kontostand) z.einstellungen.einrichtung.fertig = true;
+  for (const feld of ["einkommen", "verpflichtungen", "umschlaege", "umsaetze", "importe", "pausen", "kaufentscheidungen", "bedenkzeiten"]) {
     if (!Array.isArray(z[feld])) z[feld] = [];
   }
   z.version = VERSION;
@@ -60,6 +74,9 @@ export function beispielZustand(heuteISO) {
   const id = () => neueId();
 
   z.einstellungen.kontostand = { betrag: 64000, datum: plusTage(heuteISO, -1) };
+  z.einstellungen.name = "Alex";
+  z.einstellungen.ersterStart = plusTage(heuteISO, -6);
+  z.einstellungen.einrichtung = { fertig: true, schritt: 0 };
   z.einstellungen.stundenlohn = 1400;
   z.einstellungen.bezugsgroessen = [{ id: id(), name: "Kinoabende", geldwert: 1150 }];
 
@@ -85,6 +102,18 @@ export function beispielZustand(heuteISO) {
     { id: id(), datum: dieserMonat(4), betrag: -4995, gegenpartei: "Zalando", text: "Bestellung", umschlagId: shopping.id, quelle: "hand" },
     { id: id(), datum: dieserMonat(3), betrag: -1150, gegenpartei: "Kino", text: "", umschlagId: freizeit.id, quelle: "hand" },
     { id: id(), datum: dieserMonat(2), betrag: -2990, gegenpartei: "Deutsche Bahn", text: "Ticket", umschlagId: mobil.id, quelle: "hand" },
+  );
+  const ke = { id: id(), zeitpunkt: `${plusTage(heuteISO, -1)}T20:15`, datum: plusTage(heuteISO, -1), was: "Sneaker", preis: 12900,
+    bedarf: "wunsch", zahlungsart: "raten", ergebnis: "aufschieben", pauseId: null,
+    stand: { stichtag: heuteISO, spielraum: 41200, gesamtbelastung: 23800 } };
+  const bz = { id: id(), eroeffnetVon: ke.id, was: "Sneaker", preis: 12900, bedarf: "wunsch", beginn: ke.datum,
+    pruefTermin: plusTage(heuteISO, 2), begruendung: "", beendetDurch: null };
+  ke.bedenkzeitId = bz.id;
+  z.kaufentscheidungen.push(ke);
+  z.bedenkzeiten.push(bz);
+  z.pausen.push(
+    { id: id(), zeitpunkt: `${plusTage(heuteISO, -1)}T20:12`, datum: plusTage(heuteISO, -1), app: "Zalando", absicht: "stoebern", notiz: "", ausgang: "nicht_geoeffnet" },
+    { id: id(), zeitpunkt: `${plusTage(heuteISO, -2)}T18:40`, datum: plusTage(heuteISO, -2), app: "Amazon", absicht: "verfolgen", notiz: "", ausgang: "fortgesetzt" },
   );
   return z;
 }

@@ -15,13 +15,19 @@ verfeinerte Domäne (Master 10), Teil 3 (Master 19–23), App-Skizze `prototyp/0
 | Umrechnung in andere Einheiten | Arbeitsstunden, Arbeitstage, % des Monatseinkommens, % des Spielraums, Tage Spielraum, eigene Einheiten | A-S9 · UC7 | `src/kern/umrechnung.js`, `src/ui/seiten/kauf.js` |
 | Web-App, wenn möglich | statische Seite, kein Server, GitHub Pages | – | ADR-0001 |
 
+**v0.4.0 (23.12.2026, Testreife):** Design nach den Pitch-Wireframes „Dein Monat“ und „Kurz durchatmen“ (Serifen,
+Orange als Akzent, Maskottchen, Tab-Leiste Übersicht · Raten · Merkliste · Profil). Neu: Pause-Seite mit freiwilliger
+Absicht (`#/pause?app=…`, Lebenszyklus der Pause), Merkliste mit selbst gewählter Bedenkzeit (A-S3), festgehaltene
+Kaufentscheidungen mit Stand (A-S7, Ä1), private Anzeige vermiedener Ausgaben (E4), Ersteinrichtung in 6 Schritten,
+Auswertungs-Code für den Nutzertest (nur Anzahlen, `src/kern/messung.js`), Vorführung mit `?demo=1`.
+
 Zusätzlich, weil billig und im Kern von ShopWell: „Kauf prüfen“ (Spielraum vor und nach dem Kauf, Sofortzahlung,
 Ratenkauf und später bezahlen nebeneinander, A-S2), Vorschläge aus Umsätzen (Rate erkannt, Abo erkannt; zählen erst
 nach Bestätigung, DS-10), Sicherung und Export (JSON, CSV, iCalendar; M-S2).
 
 ## Nicht im Prototyp
 
-Bedenkzeit und Merkliste (A-S3), festgehaltene Kaufentscheidungen und Stände (A-S7, Ä1), Bankdaten über einen
+Bankdaten über einen
 Kontoinformationsdienstleister, Abgleich zwischen Geräten, Verschlüsselung des Speichers, echte Sperre mit Screen Time,
 KI-Funktionen. Ansicht für Beratungskräfte entfällt nach P-15.
 
@@ -38,7 +44,9 @@ KI-Funktionen. Ansicht für Beratungskräfte entfällt nach P-15.
 - **Umschlag** ist ein neuer Lösungsbegriff (Umschlagmethode). Er ist kein Limit: ShopWell sperrt nichts, zeigt nur
   Plan und Ausgaben. Eintrag im Text-Repo `model/domaenenpruefung/aenderungsbedarf.md`.
 - **Vereinfachung gegenüber der Domäne:** Angaben werden im Prototyp beim Bearbeiten geändert, nicht ersetzt (Ä2).
-  Der Prototyp hält keine Stände fest.
+  Stände hält der Prototyp nur bei Kaufentscheidungen fest.
+- **Wörter aus dem Wireframe:** „Fixkosten“ für wiederkehrende Zahlungsverpflichtungen, „Offene Raten“. „Budget“ aus dem
+  Wireframe heißt in der App „Umschlag“, weil „Budget“ in der Domäne der Spielraum ist (Ä-009).
 
 ## Definition of Done (Prototyp)
 

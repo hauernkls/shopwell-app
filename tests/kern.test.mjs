@@ -322,3 +322,47 @@ test("Migration ergänzt fehlende Felder", () => {
   gleich(z.umsaetze, []);
   gleich(z.einstellungen.kurzbefehl.schritte, {});
 });
+
+// ---------- Kaufentscheidung, Bedenkzeit, Pause ----------
+import { entscheide, merkliste, zustandBedenkzeit, vermiedeneAusgaben, neuePause, pausenHeute } from "../src/kern/kaufentscheidung.js";
+import { zusammenfassung, auswertungsCode, leseCode, base64url, ausBase64url } from "../src/kern/messung.js";
+
+test("Aufschieben eröffnet eine Bedenkzeit, Ende schließt sie (N3, N4, C6, C7)", () => {
+  const z = grundzustand();
+  const ke = entscheide(z, { was: "Sneaker", preis: 12900, bedarf: "wunsch", ergebnis: "aufschieben", pruefTermin: "2026-12-26" }, "2026-12-23", "2026-12-23T20:00");
+  gleich(z.bedenkzeiten.length, 1);
+  gleich(ke.stand.spielraum, 64000 - 3325, "Stand festgehalten");
+  gleich(zustandBedenkzeit(z.bedenkzeiten[0], "2026-12-24"), "laeuft");
+  gleich(zustandBedenkzeit(z.bedenkzeiten[0], "2026-12-26"), "faellig");
+  gleich(zustandBedenkzeit(z.bedenkzeiten[0], "2027-01-10"), "verfallen");
+  entscheide(z, { was: "Sneaker", preis: 12900, bedarf: "wunsch", ergebnis: "verzichten", bedenkzeitId: z.bedenkzeiten[0].id }, "2026-12-26", "2026-12-26T09:00");
+  gleich(zustandBedenkzeit(z.bedenkzeiten[0], "2027-01-10"), "beendet");
+  gleich(z.kaufentscheidungen.length, 2);
+  gleich(merkliste(z, "2026-12-26")[0].zustand, "beendet");
+});
+test("Vermiedene Ausgabe nur bei Verzicht auf einen Wunsch", () => {
+  const z = leererZustand();
+  entscheide(z, { was: "A", preis: 5000, bedarf: "wunsch", ergebnis: "verzichten" }, "2026-12-23", "x");
+  entscheide(z, { was: "Reparatur", preis: 9000, bedarf: "notwendig", ergebnis: "verzichten" }, "2026-12-23", "x");
+  entscheide(z, { was: "B", preis: 7000, bedarf: "wunsch", ergebnis: "kaufen" }, "2026-12-23", "x");
+  gleich(vermiedeneAusgaben(z).summe, 5000);
+  gleich(z.kaufentscheidungen[0].stand, null, "ohne Kontostand kein Stand");
+});
+test("Pausen zählen je Tag und App", () => {
+  const z = leererZustand();
+  neuePause(z, "Zalando", "2026-12-23", "t1");
+  neuePause(z, "Zalando", "2026-12-23", "t2");
+  neuePause(z, "Amazon", "2026-12-23", "t3");
+  neuePause(z, "Zalando", "2026-12-22", "t4");
+  gleich(pausenHeute(z, "2026-12-23", "Zalando"), 2);
+  gleich(pausenHeute(z, "2026-12-23"), 3);
+});
+test("Auswertungs-Code enthält nur Anzahlen und lässt sich zurücklesen", () => {
+  const z = beispielZustand("2026-12-23");
+  const zf = zusammenfassung(z, "2026-12-23");
+  wahr(!JSON.stringify(zf).includes("Sneaker") && !JSON.stringify(zf).includes("Zalando"), "keine Texte");
+  const code = auswertungsCode(z, "2026-12-23");
+  wahr(code.startsWith("SW1."));
+  gleich(leseCode(code), zf);
+  for (const t of ["", "a", "ab", "abc", "{\"x\":1}"]) gleich(ausBase64url(base64url(t)), t, `Base64 ${t}`);
+});

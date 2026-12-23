@@ -18,6 +18,16 @@ class Knoten {
     this.files = null;
   }
   get textContent() { return this.kinder.map((k) => k.textContent).join(""); }
+  get parentNode() { return this.eltern; }
+  get children() { return this.kinder.filter((k) => k instanceof Knoten); }
+  get classList() {
+    const el = this;
+    const liste = () => el.className.split(/\s+/).filter(Boolean);
+    return {
+      contains: (c) => liste().includes(c),
+      toggle: (c, an) => { const l = new Set(liste()); if (an ?? !l.has(c)) l.add(c); else l.delete(c); el.className = [...l].join(" "); },
+    };
+  }
   set textContent(t) { this.kinder = [new Text(String(t))]; }
   append(...knoten) {
     for (const k of knoten) {
@@ -84,6 +94,7 @@ globalThis.localStorage = { getItem: (k) => speicher.get(k) ?? null, setItem: (k
 const navigatorAttrappe = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", platform: "iPhone", maxTouchPoints: 5, clipboard: { writeText: async () => {} } };
 Object.defineProperty(globalThis, "navigator", { value: navigatorAttrappe, configurable: true, writable: true });
 globalThis.confirm = () => true;
+globalThis.prompt = () => "14,00";
 globalThis.setTimeout ??= (fn) => { fn(); return 0; };
 globalThis.clearTimeout ??= () => {};
 globalThis.Blob ??= class { constructor(teile) { this.text = teile.join(""); } };

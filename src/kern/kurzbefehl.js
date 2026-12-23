@@ -18,15 +18,17 @@ export function mitteilungsinhalt(zustand, heuteISO) {
   const teile = [];
   let satz = `Spielraum bis ${deutschKurz(bis)}: ${euro(s.spielraum)}`;
   const stunden = bezugsgroessen(zustand).find((b) => b.id === "stunden");
-  if (stunden && s.spielraum > 0) satz += ` (${umrechnungText(s.spielraum, stunden)})`;
+  if (stunden && s.spielraum > 0 && zustand.einstellungen.zeigeStunden !== false) satz += ` (${umrechnungText(s.spielraum, stunden)})`;
   teile.push(satz);
 
   const id = zustand.einstellungen.shoppingUmschlagId;
-  const u = id && monatsplan(zustand, monatVon(heuteISO)).umschlaege.find((x) => x.id === id);
+  const u = id && zustand.einstellungen.umschlagInMitteilung !== false && monatsplan(zustand, monatVon(heuteISO)).umschlaege.find((x) => x.id === id);
   if (u) teile.push(u.uebrig >= 0 ? `Umschlag ${u.name}: ${euro(u.uebrig)} übrig` : `Umschlag ${u.name}: ${euro(-u.uebrig)} über Plan`);
 
   const naechster = s.belastungPosten.find((p) => p.datum >= heuteISO);
   if (naechster) teile.push(`Nächste Fälligkeit ${deutschKurz(naechster.datum)}: ${euro(naechster.betrag)}`);
+  const faellig = (zustand.bedenkzeiten || []).filter((b) => !b.beendetDurch && b.pruefTermin <= heuteISO).length;
+  if (faellig) teile.push(`Merkliste: ${faellig} Bedenkzeit${faellig > 1 ? "en" : ""} vorbei`);
   return teile.join(" · ");
 }
 

@@ -11,15 +11,20 @@ Zahlungsverpflichtungen (Ratenkauf, „später bezahlen“). Die Angaben bleiben
 | Stufe | Frage | Ordner | Version | Status |
 |---|---|---|---|---|
 | 1 PoC | Öffnet ein iOS-Kurzbefehl die Pause-Seite, bleiben die Werte im Browser-Speicher erhalten? | `poc/` | v0.1.0 | Test auf dem iPhone offen |
-| 3 Prototyp | Läuft ShopWell als Web-App mit Umschlägen, Raten, CSV-Import, Pause und Umrechnung? | `index.html`, `src/` | v0.3.0 | gebaut, Test auf dem iPhone offen |
+| 3 Prototyp | Läuft ShopWell als Web-App mit Umschlägen, Raten, CSV-Import, Pause und Umrechnung? | `index.html`, `src/` | v0.3.0 | läuft auf dem iPhone (23.12.) |
+| 3 Prototyp | Testreif: Design nach Pitch-Wireframes, Merkliste, Pause-Seite, Ersteinrichtung, Auswertungs-Code | `index.html`, `src/` | v0.4.0 | gebaut |
 
 Das MVP (Stufe 2) ist im Prototyp aufgegangen. Umfang: `docs/spezifikation-prototyp.md`.
 
-Live (nach dem Zusammenführen in `main`): https://hauernkls.github.io/shopwell-app/
+Live: https://hauernkls.github.io/shopwell-app/ · Vorführung mit Beispieldaten: https://hauernkls.github.io/shopwell-app/?demo=1
 
 ## Funktionen
 
-- **Übersicht:** Spielraum bis Stichtag mit Rechenweg, nächste Fälligkeiten, Umschläge.
+- **Ersteinrichtung:** Kontostand, Einkommen, Raten, Umschläge, Pause in 6 Schritten; Hinweis zum Test.
+- **Übersicht „Dein Monat“:** Spielraum bis Stichtag mit Rechenweg, nächste Raten, Umschläge, Schalter.
+- **Pause „Kurz durchatmen“:** freiwillige Absicht, „Weiter zur App“ oder „Doch nicht öffnen“ (`#/pause?app=Name`).
+- **Merkliste:** Bedenkzeit selbst wählen, am Prüftermin „Möchtest du es noch?“.
+- **Auswertung für den Test (Profil):** Code mit Anzahlen, ohne Beträge und Namen, zum Teilen.
 - **Umschläge** (Umschlagmethode wie Goodbudget): Einkommen verteilen, Ausgaben zuordnen, sehen, was übrig ist.
 - **Raten:** Ratenkauf, später bezahlen, Kredit, Miete und Abos; gezahlt/offen, Restbetrag, Mehrkosten, Kalenderdatei.
 - **Umsätze:** Kontoauszug als CSV hochladen, Umschlägen zuordnen, Vorschläge für Raten und Abos bestätigen.

@@ -1,7 +1,7 @@
 // Umschläge nach der Umschlagmethode (wie Goodbudget): Einkommen auf Bereiche verteilen,
 // Ausgaben einem Umschlag zuordnen, sehen, was je Umschlag übrig ist. Keine Sperre, keine Warnfarbe.
 
-import { h, karte, feld, knopf, balken } from "../dom.js";
+import { h, karte, feld, knopf, balken, unterkopf } from "../dom.js";
 import { monatsplan, umsaetzeImMonat } from "../../kern/budget.js";
 import { euro, leseBetrag } from "../../kern/geld.js";
 import { monatVon, monatsname, plusMonatKey, deutsch } from "../../kern/datum.js";
@@ -27,7 +27,7 @@ export function umschlaege(ctx, r) {
     h("p", { class: "leise" }, plan.nichtVerteilt >= 0
       ? `Du kannst noch ${euro(plan.nichtVerteilt)} auf Umschläge verteilen.`
       : `Du hast ${euro(-plan.nichtVerteilt)} mehr verteilt, als nach Einkommen und festen Zahlungen bleibt.`),
-    plan.einkommen === 0 ? h("p", { class: "leise" }, "Tipp: Trag dein Einkommen unter ", h("a", { href: "#/mehr" }, "Mehr"), " ein.") : null,
+    plan.einkommen === 0 ? h("p", { class: "leise" }, "Tipp: Trag dein Einkommen unter ", h("a", { href: "#/profil" }, "Profil"), " ein.") : null,
   );
 
   const liste = karte("Umschläge",
@@ -35,14 +35,14 @@ export function umschlaege(ctx, r) {
     ...plan.umschlaege.map((u) => h("a", { class: "zeile", href: `#/umschlaege/${encodeURIComponent(u.id)}?monat=${monat}` },
       h("span", { class: "haupt" },
         h("span", {}, u.name, ctx.z.einstellungen.shoppingUmschlagId === u.id ? h("span", { class: "marke-klein" }, "in der Mitteilung") : null),
-        balken(u.planbetrag ? u.ausgegeben / u.planbetrag : 0, `${euro(u.ausgegeben)} von ${euro(u.planbetrag)} ausgegeben`),
+        balken(u.planbetrag ? u.ausgegeben / u.planbetrag : 0, `${euro(u.ausgegeben)} von ${euro(u.planbetrag)} ausgegeben`, ctx.z.einstellungen.shoppingUmschlagId === u.id),
         h("small", {}, `${euro(u.ausgegeben)} von ${euro(u.planbetrag)} ausgegeben`)),
       h("span", { class: "zahl" }, u.uebrig >= 0 ? `${euro(u.uebrig)} übrig` : `${euro(-u.uebrig)} über Plan`))),
     plan.ohneUmschlag.anzahl ? h("p", { class: "leise" }, h("a", { href: `#/umsaetze?monat=${monat}` }, `${plan.ohneUmschlag.anzahl} Ausgaben ohne Umschlag (${euro(plan.ohneUmschlag.summe)}) zuordnen`)) : null,
     neuerUmschlag(ctx),
   );
 
-  return h("div", {}, kopf, ausgabeErfassen(ctx, monat), liste);
+  return h("div", {}, unterkopf("Umschläge"), kopf, ausgabeErfassen(ctx, monat), liste);
 }
 
 function neuerUmschlag(ctx) {
@@ -98,8 +98,8 @@ function umschlagBearbeiten(ctx, id, monat) {
   const shopping = feld({ label: "Diesen Umschlag in der Mitteilung vor Shopping-Apps zeigen", art: "haken", wert: ctx.z.einstellungen.shoppingUmschlagId === u.id });
   const umsaetze = umsaetzeImMonat(ctx.z, monat).filter((x) => x.umschlagId === u.id);
 
-  return h("div", {},
-    karte(`Umschlag „${u.name}“`,
+  return h("div", {}, unterkopf(u.name, `#/umschlaege?monat=${monat}`, "Umschläge"),
+    karte(null,
       h("form", {
         onsubmit: (e) => {
           e.preventDefault();

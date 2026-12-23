@@ -1,7 +1,7 @@
 // Pause vor Shopping-Apps (A-S8, UC4) über die iOS-App „Kurzbefehle“ (ADR-0002).
 // Assistent in fünf Schritten. ShopWell sperrt nichts: Die Pause ist freiwillig und jederzeit abschaltbar (M-E1).
 
-import { h, karte, knopf, istIPhone } from "../dom.js";
+import { h, karte, knopf, istIPhone, unterkopf } from "../dom.js";
 import { mitteilungstext, mitteilungsinhalt, uebertragungsUrl, istVeraltet, KURZBEFEHL_NAME, DATEINAME } from "../../kern/kurzbefehl.js";
 
 const VORSCHLAG_APPS = ["Amazon", "Zalando", "SHEIN", "Temu", "ABOUT YOU", "eBay", "Vinted", "OTTO", "H&M", "AliExpress", "Klarna", "PayPal"];
@@ -32,6 +32,7 @@ export function verarbeiteRuecksprung(ctx, r) {
       k.letzteUebertragung = `${ctx.heute()}T${uhr}`;
       k.letzterInhalt = k.ausstehend?.inhalt ?? mitteilungsinhalt(z, ctx.heute());
       k.schritte.kurzbefehl = true;
+      z.einstellungen.zaehler.uebertragungen = (z.einstellungen.zaehler.uebertragungen || 0) + 1;
     }
     k.ausstehend = null;
   }, ergebnis === "ok" ? "Stand übertragen."
@@ -66,6 +67,7 @@ export function blocker(ctx) {
   const vorschau = mitteilungstext(z, heute, ctx.jetzt());
   const iphone = istIPhone();
   const appUrl = `${ctx.basisUrl}#/`;
+  const pauseUrl = `${ctx.basisUrl}#/pause?app=`;
 
   const einleitung = karte("Pause vor Shopping-Apps",
     h("p", {}, "Öffnest du eine Shopping-App, zeigt dein iPhone sofort eine Mitteilung mit deinem Spielraum. Das richtest du einmal in der App „Kurzbefehle“ ein. ShopWell führt dich durch."),
@@ -123,9 +125,10 @@ export function blocker(ctx) {
       h("li", {}, "Aktion ", h("strong", {}, "„Mitteilung anzeigen“"), " (englisch „Show Notification“) hinzufügen. Tippe auf den Text der Mitteilung und setze die Variable ", h("strong", {}, "„Text“"), " ein. Als Titel passt ", code("ShopWell"), "."),
       h("li", {}, "Tippe auf ", h("strong", {}, "Fertig"), "."),
     ),
-    h("details", {}, h("summary", {}, "Stärkere Pause: zusätzlich ShopWell öffnen"),
-      h("p", {}, "Füge am Ende die Aktion „URL öffnen“ mit dieser Adresse hinzu. Dann öffnet sich nach der Mitteilung ShopWell, und du entscheidest dort, ob du weiter shoppst."),
-      h("p", {}, code(appUrl), " ", kopieren(ctx, appUrl))),
+    h("details", {}, h("summary", {}, "Stärkere Pause: „Kurz durchatmen“ öffnen"),
+      h("p", {}, "Füge am Ende die Aktion „URL öffnen“ mit dieser Adresse hinzu. Dann öffnet sich nach der Mitteilung die Pause-Seite: Du wählst, was du vorhast, und entscheidest, ob du weiter shoppst. Für eine einzelne App kannst du ihren Namen ans Ende schreiben, z. B. …app=Zalando."),
+      h("p", {}, code(pauseUrl), " ", kopieren(ctx, pauseUrl)),
+      h("p", { class: "hilfe" }, "Bekannte Grenze: Wechselst du danach zurück zur Shopping-App, startet die Automation erneut. Dann einfach noch einmal „Weiter zur App“ tippen. Wir messen im Test, wie störend das ist.")),
     h("p", { class: "leise" }, "Die Namen der Aktionen können je nach iOS-Version leicht abweichen. Such in den Aktionen nach „Datei“, „Text“ und „Mitteilung“."));
 
   const s4 = schritt(ctx, 4, "datenschutz", "Mitteilung nur entsperrt zeigen",
@@ -148,5 +151,5 @@ export function blocker(ctx) {
     h("details", {}, h("summary", {}, "Pause wieder abschalten"),
       h("p", {}, "In „Kurzbefehle“ → Automation die Automation antippen und ausschalten oder nach links wischen und löschen. In ShopWell musst du nichts tun.")));
 
-  return h("div", {}, einleitung, s1, s2, s3, s4, s5);
+  return h("div", {}, unterkopf("Pause einrichten", "#/profil", "Profil"), einleitung, s1, s2, s3, s4, s5);
 }

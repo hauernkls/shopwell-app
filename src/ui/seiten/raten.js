@@ -1,10 +1,10 @@
 // Ratentracker: Ratenkäufe, „später bezahlen“, Kredite und wiederkehrende Zahlungsverpflichtungen (A-S4, UC5, UC6).
 
-import { h, karte, feld, knopf, herunterladen, balken } from "../dom.js";
+import { h, karte, feld, knopf, herunterladen, balken, avatar, unterkopf } from "../dom.js";
 import { ARTEN, RHYTHMEN, ratenUebersicht, istBefristet, jeMonat } from "../../kern/faelligkeiten.js";
 import { referenz, belastungJeMonat } from "../../kern/budget.js";
 import { euro, leseBetrag } from "../../kern/geld.js";
-import { deutsch, monatVon, monatsname, plusMonate, istISO } from "../../kern/datum.js";
+import { deutsch, deutschKurz, monatVon, monatsname, plusMonate, istISO } from "../../kern/datum.js";
 import { erzeugeICS } from "../../kern/ics.js";
 import { wiederkehrendeVorschlaege } from "../../kern/erkennung.js";
 import { neueId } from "../../kern/id.js";
@@ -31,39 +31,43 @@ function liste(ctx) {
   const monat = belastungJeMonat(z.verpflichtungen, monatVon(heute), 3);
   const rest = laufend.reduce((s, d) => s + d.u.restbetrag, 0);
 
-  const kopf = karte("Raten im Überblick",
-    h("div", { class: "zeile" }, h("span", { class: "haupt" }, "Laufende Ratenpläne"), h("span", { class: "zahl" }, String(laufend.length))),
-    h("div", { class: "zeile" }, h("span", { class: "haupt" }, "Offene Restbeträge zusammen"), h("span", { class: "zahl" }, euro(rest))),
-    ...monat.map((m) => h("div", { class: "zeile" }, h("span", { class: "haupt" }, `Fällig im ${monatsname(m.monat)}`), h("span", { class: "zahl" }, euro(m.betrag)))),
+  const kopf = h("div", {},
+    h("header", { class: "seitenkopf" }, h("div", {}, h("div", { class: "gruss" }, "Alle Anbieter an einem Ort"), h("h1", {}, "Raten"))),
+    h("div", { class: "held" },
+      h("div", { class: "held-label" }, "Noch offen aus Raten und später bezahlen"),
+      h("div", { class: "held-zahl" }, euro(rest)),
+      h("div", { class: "held-werte" }, ...monat.map((m) => h("div", {}, h("span", {}, monatsname(m.monat).split(" ")[0]), h("strong", {}, euro(m.betrag))))),
+      h("p", { class: "held-satz" }, `${laufend.length} laufende Ratenpläne. Darunter: was je Monat fällig ist, inklusive Fixkosten.`)),
     h("div", { class: "knoepfe" },
-      h("a", { class: "knopf", href: "#/raten/neu" }, "+ Zahlungsverpflichtung"),
-      knopf("Fälligkeiten in den Kalender", () => kalender(ctx), "zweit")),
-    h("p", { class: "leise" }, "Die Kalenderdatei erinnert am Vortag um 9 Uhr. Beträge stehen nur drin, wenn du das unter „Mehr“ einschaltest."),
+      h("a", { class: "knopf", href: "#/raten/neu" }, "+ Rate oder Fixkosten"),
+      knopf("In den Kalender", () => kalender(ctx), "zweit")),
   );
 
-  const karteRate = ({ v, u }) => h("a", { class: "zeile", href: `#/raten/${encodeURIComponent(v.id)}` },
-    h("span", { class: "haupt" },
-      h("span", {}, v.bezeichnung, v.glaeubiger ? h("small", {}, ` · ${v.glaeubiger}`) : null),
-      u.anzahl ? balken(u.gezahltAnzahl / u.anzahl, `${u.gezahltAnzahl} von ${u.anzahl} gezahlt`) : null,
-      h("small", {}, u.beendet ? "abbezahlt" : [
+  const karteRate = ({ v, u }) => h("a", { class: "eintrag", href: `#/raten/${encodeURIComponent(v.id)}` },
+    avatar(v.glaeubiger || v.bezeichnung),
+    h("span", {},
+      h("span", { class: "titel" }, `${v.bezeichnung}${v.glaeubiger ? ` · ${v.glaeubiger}` : ""}`), h("br"),
+      h("span", { class: "unter" }, u.beendet ? "abbezahlt" : [
         u.anzahl > 1 ? `${u.gezahltAnzahl} von ${u.anzahl} Raten gezahlt` : ARTEN[v.art],
-        u.naechste ? ` · nächste ${deutsch(u.naechste.datum)}` : "",
+        u.naechste ? ` · nächste ${deutschKurz(u.naechste.datum)}` : "",
         u.ueberfaellig.length ? ` · ${u.ueberfaellig.length} offen vor heute` : "",
-      ].join(""))),
-    h("span", { class: "zahl" }, u.beendet ? "✓" : euro(u.restbetrag)));
+      ].join("")),
+      u.anzahl > 1 && !u.beendet ? balken(u.gezahltAnzahl / u.anzahl, `${u.gezahltAnzahl} von ${u.anzahl} gezahlt`) : null),
+    h("span", { class: "betrag" }, u.beendet ? "✓" : euro(u.restbetrag)));
 
   const vorschlaege = wiederkehrendeVorschlaege(z);
 
   return h("div", {}, kopf,
-    karte("Ratenkäufe, später bezahlen, Kredite",
-      befristet.length ? null : h("p", { class: "leise" }, "Noch keine Ratenpläne. Tipp: Lade unter „Umsätze“ einen Kontoauszug hoch, ShopWell schlägt Raten vor."),
+    h("section", { class: "abschnitt" }, h("div", { class: "abschnitt-kopf" }, h("h2", {}, "Ratenpläne")),
+      befristet.length ? null : h("p", { class: "leise" }, "Noch keine Ratenpläne. Tipp: Lade unter ", h("a", { href: "#/umsaetze" }, "Umsätze"), " einen Kontoauszug hoch, ShopWell schlägt Raten vor."),
       ...befristet.map(karteRate)),
-    karte("Wiederkehrend (Miete, Abos, Verträge)",
-      wiederkehrend.length ? null : h("p", { class: "leise" }, "Noch keine wiederkehrenden Zahlungsverpflichtungen."),
-      ...wiederkehrend.map(({ v, u }) => h("a", { class: "zeile", href: `#/raten/${encodeURIComponent(v.id)}` },
-        h("span", { class: "haupt" }, h("span", {}, v.bezeichnung), h("br"),
-          h("small", {}, `${RHYTHMEN[v.rhythmus] || ""}${u.naechste ? ` · nächste ${deutsch(u.naechste.datum)}` : ""}`)),
-        h("span", { class: "zahl" }, euro(v.betrag)))),
+    h("section", { class: "abschnitt" }, h("div", { class: "abschnitt-kopf" }, h("h2", {}, "Fixkosten")),
+      wiederkehrend.length ? null : h("p", { class: "leise" }, "Noch keine Miete, Abos oder Verträge eingetragen."),
+      ...wiederkehrend.map(({ v, u }) => h("a", { class: "eintrag", href: `#/raten/${encodeURIComponent(v.id)}` },
+        avatar(v.bezeichnung),
+        h("span", {}, h("span", { class: "titel" }, v.bezeichnung), h("br"),
+          h("span", { class: "unter" }, `${RHYTHMEN[v.rhythmus] || ""}${u.naechste ? ` · nächste ${deutschKurz(u.naechste.datum)}` : ""}`)),
+        h("span", { class: "betrag" }, euro(v.betrag)))),
       wiederkehrend.length ? h("p", { class: "leise" }, `Zusammen etwa ${euro(wiederkehrend.reduce((s, d) => s + jeMonat(d.v), 0))} im Monat.`) : null),
     vorschlaege.length ? karte("In deinen Umsätzen gefunden",
       h("p", { class: "leise" }, "Diese Abbuchungen kommen regelmäßig. Sind das feste Zahlungsverpflichtungen?"),
@@ -92,8 +96,8 @@ function detail(ctx, id) {
     x.status = { ...(x.status || {}), [datum]: status === "gezahlt" ? "offen" : "gezahlt" };
   });
 
-  return h("div", {},
-    karte(v.bezeichnung,
+  return h("div", {}, unterkopf(v.bezeichnung, "#/raten", "Raten"),
+    karte(null,
       h("p", { class: "leise" }, [ARTEN[v.art], v.glaeubiger, v.quelle ? `Quelle: ${v.quelle}` : null].filter(Boolean).join(" · ")),
       u.befristet ? [
         u.anzahl > 1 ? balken(u.gezahltAnzahl / u.anzahl, `${u.gezahltAnzahl} von ${u.anzahl} gezahlt`) : null,
@@ -212,7 +216,7 @@ function formular(ctx, v, r) {
   h("div", { class: "knoepfe" }, h("button", { class: "knopf", type: "submit" }, "Speichern"),
     h("a", { class: "knopf leise", href: neu ? "#/raten" : `#/raten/${encodeURIComponent(v.id)}` }, "Abbrechen")));
 
-  return karte(neu ? "Zahlungsverpflichtung erfassen" : `„${v.bezeichnung}“ bearbeiten`, form);
+  return h("div", {}, unterkopf(neu ? "Neu eintragen" : "Bearbeiten", neu ? "#/raten" : `#/raten/${encodeURIComponent(v.id)}`, neu ? "Raten" : v.bezeichnung), karte(null, form));
 }
 
 /** Kalenderdatei mit allen offenen Fälligkeiten der nächsten 12 Monate. */

@@ -1,6 +1,8 @@
-// Einstellungen: Kontostand, Einkommen, Bezugsgrößen, Pause, Kalender, Sicherung und Export (M-S2), Löschen (DS-14).
+// Profil: Name, Kontostand, Einkommen, Umrechnung, Pause, Auswertung für den Test, Sicherung und Export (M-S2),
+// Löschen (DS-14).
 
-import { h, karte, feld, knopf, herunterladen, leseDatei } from "../dom.js";
+import { h, karte, feld, knopf, herunterladen, leseDatei, maskottchen, schalter } from "../dom.js";
+import { auswertungsCode, zusammenfassung } from "../../kern/messung.js";
 import { RHYTHMEN } from "../../kern/faelligkeiten.js";
 import { euro, leseBetrag } from "../../kern/geld.js";
 import { deutsch, istISO, plusMonate, monatsanfang } from "../../kern/datum.js";
@@ -8,12 +10,57 @@ import { neueId } from "../../kern/id.js";
 import { alsSicherung, ausSicherung, loeschen } from "../../speicher/speicher.js";
 import { beispielZustand, leererZustand } from "../../kern/zustand.js";
 
-export function mehr(ctx, r) {
+export function profil(ctx, r) {
   if (r.pfad[1] === "einkommen") return einkommenFormular(ctx, r.pfad[2]);
-  return h("div", {}, kontostandKarte(ctx), einkommenKarte(ctx), bezugsKarte(ctx),
+  const e = ctx.z.einstellungen;
+  return h("div", {},
+    h("header", { class: "seitenkopf" }, h("div", {}, h("div", { class: "gruss" }, e.name ? `Hallo ${e.name}` : "Hallo"), h("h1", {}, "Profil")), maskottchen(64, { klein: true })),
+    nameKarte(ctx),
+    kontostandKarte(ctx), einkommenKarte(ctx),
+    karte("Geld verteilen",
+      h("a", { class: "zeile", href: "#/umschlaege" }, h("span", { class: "haupt" }, "Umschläge"), h("span", {}, "›")),
+      h("a", { class: "zeile", href: "#/umsaetze" }, h("span", { class: "haupt" }, "Umsätze und Kontoauszug (CSV)"), h("span", {}, "›")),
+      h("a", { class: "zeile", href: "#/raten" }, h("span", { class: "haupt" }, "Raten und Fixkosten"), h("span", {}, "›"))),
     karte("Pause vor Shopping-Apps", h("p", {}, "Mitteilung mit deinem Spielraum, wenn du eine Shopping-App öffnest (iPhone)."),
-      h("a", { class: "knopf zweit", href: "#/blocker" }, ctx.z.einstellungen.kurzbefehl.schritte.fertig ? "Einstellungen ansehen" : "Einrichten")),
+      h("a", { class: "knopf zweit", href: "#/blocker" }, e.kurzbefehl.schritte.fertig ? "Einrichtung ansehen" : "Einrichten"),
+      schalter("Umschlag in der Mitteilung", e.umschlagInMitteilung !== false, (an) => ctx.aendern((z) => { z.einstellungen.umschlagInMitteilung = an; })),
+      schalter("Bedenkzeit vorschlagen ab 50 €", e.kaufpauseAb != null, (an) => ctx.aendern((z) => { z.einstellungen.kaufpauseAb = an ? 5000 : null; }))),
+    bezugsKarte(ctx),
+    auswertungKarte(ctx),
     datenKarte(ctx), ueberKarte());
+}
+
+function nameKarte(ctx) {
+  const name = feld({ label: "Wie sollen wir dich nennen? (freiwillig)", wert: ctx.z.einstellungen.name, platzhalter: "Vorname oder Spitzname" });
+  return karte(null, h("form", {
+    onsubmit: (e) => { e.preventDefault(); ctx.aendern((z) => { z.einstellungen.name = name.eingabe.value.trim().slice(0, 30); }, "Gespeichert."); },
+  }, name.el, h("button", { class: "knopf zweit klein", type: "submit" }, "Speichern")));
+}
+
+/** Auswertung für den Nutzertest: nur Anzahlen, die Person teilt den Code selbst. */
+function auswertungKarte(ctx) {
+  const heute = ctx.heute();
+  const code = auswertungsCode(ctx.z, heute);
+  const zf = zusammenfassung(ctx.z, heute);
+  const betreff = encodeURIComponent("ShopWell Test-Auswertung");
+  const text = encodeURIComponent(`Mein Auswertungs-Code:\n${code}`);
+  return karte("Auswertung für den Test",
+    h("p", {}, "Wenn du am Test teilnimmst: Schick uns am Ende diesen Code. Er enthält nur Anzahlen, keine Beträge, keine Namen, keine Texte."),
+    h("p", { class: "code" }, code),
+    h("div", { class: "knoepfe" },
+      knopf("Code kopieren", async () => {
+        try { await navigator.clipboard.writeText(code); ctx.meldung("Code kopiert."); } catch { ctx.meldung("Kopieren ging nicht. Bitte markieren und kopieren."); }
+      }, "klein"),
+      h("a", { class: "knopf zweit klein", href: `mailto:?subject=${betreff}&body=${text}` }, "Per E-Mail teilen")),
+    h("details", {}, h("summary", {}, "Was steht im Code?"),
+      h("div", {}, ...[
+        ["Tage mit ShopWell", zf.tage], ["Raten und später bezahlen", zf.raten], ["Fixkosten", zf.fest], ["Einkommen", zf.einkommen],
+        ["Umschläge", zf.umschlaege], ["CSV-Importe", zf.csv], ["Umsätze von Hand", zf.hand],
+        ["Pausen", zf.pausen], ["… weiter zur App", zf.pWeiter], ["… doch nicht geöffnet", zf.pZu], ["… auf die Merkliste", zf.pAuf], ["… ohne Antwort", zf.pOhne], ["… mit Absicht", zf.pAbsicht],
+        ["Pause eingerichtet", zf.blocker ? "ja" : "nein"], ["Stand übertragen", zf.uebertragen],
+        ["„Kauf prüfen“ genutzt", zf.pruefen], ["gekauft", zf.kaufen], ["verzichtet", zf.verzichten], ["aufgeschoben", zf.aufschieben],
+        ["Bedenkzeiten laufend", zf.bLaeuft], ["… beendet", zf.bBeendet], ["… verfallen", zf.bVerfallen],
+      ].map(([l, w]) => h("div", { class: "zeile" }, h("span", { class: "haupt" }, l), h("span", { class: "zahl" }, String(w)))))));
 }
 
 function kontostandKarte(ctx) {
@@ -36,16 +83,16 @@ function einkommenKarte(ctx) {
   const liste = ctx.z.einkommen;
   return karte("Erwartetes Einkommen",
     h("p", { class: "leise" }, "Lohn, BAföG, Unterhalt, Kindergeld … ShopWell rechnet es bis zum Stichtag in den Spielraum ein."),
-    ...liste.map((e) => h("a", { class: "zeile", href: `#/mehr/einkommen/${encodeURIComponent(e.id)}` },
+    ...liste.map((e) => h("a", { class: "zeile", href: `#/profil/einkommen/${encodeURIComponent(e.id)}` },
       h("span", { class: "haupt" }, h("span", {}, e.bezeichnung), h("br"), h("small", {}, `${RHYTHMEN[e.rhythmus]} · ab ${deutsch(e.ersteFaelligkeit)}`)),
       h("span", { class: "zahl" }, euro(e.betrag)))),
-    h("div", { class: "knoepfe" }, h("a", { class: "knopf zweit", href: "#/mehr/einkommen/neu" }, "+ Einkommen")));
+    h("div", { class: "knoepfe" }, h("a", { class: "knopf zweit", href: "#/profil/einkommen/neu" }, "+ Einkommen")));
 }
 
 function einkommenFormular(ctx, id) {
   const neu = id === "neu";
   const e = neu ? { rhythmus: "monatlich", ersteFaelligkeit: plusMonate(monatsanfang(ctx.heute()), 1) } : ctx.z.einkommen.find((x) => x.id === id);
-  if (!e) return karte("Nicht gefunden", h("a", { href: "#/mehr" }, "Zurück"));
+  if (!e) return karte("Nicht gefunden", h("a", { href: "#/profil" }, "Zurück"));
   const bezeichnung = feld({ label: "Bezeichnung", wert: e.bezeichnung, pflicht: true, platzhalter: "z. B. Werkstudentenjob" });
   const betrag = feld({ label: "Betrag in € (netto)", art: "betrag", wert: e.betrag, pflicht: true });
   const rhythmus = feld({ label: "Rhythmus", art: "auswahl", optionen: RHYTHMEN, wert: e.rhythmus });
@@ -63,15 +110,15 @@ function einkommenFormular(ctx, id) {
           if (neu) z.einkommen.push({ id: neueId(), ...daten });
           else Object.assign(z.einkommen.find((x) => x.id === id), daten);
         }, "Gespeichert.");
-        ctx.gehe("#/mehr");
+        ctx.gehe("#/profil");
       },
     }, bezeichnung.el, h("div", { class: "reihe" }, betrag.el, rhythmus.el), erste.el, ende.el,
     h("div", { class: "knoepfe" }, h("button", { class: "knopf", type: "submit" }, "Speichern"),
-      h("a", { class: "knopf leise", href: "#/mehr" }, "Abbrechen"),
+      h("a", { class: "knopf leise", href: "#/profil" }, "Abbrechen"),
       neu ? null : knopf("Löschen", () => {
         if (!confirm("Dieses Einkommen löschen?")) return;
         ctx.aendern((z) => { z.einkommen = z.einkommen.filter((x) => x.id !== id); }, "Gelöscht.");
-        ctx.gehe("#/mehr");
+        ctx.gehe("#/profil");
       }, "leise"))));
 }
 

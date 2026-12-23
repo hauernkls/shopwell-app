@@ -1,7 +1,7 @@
 // Umsätze: CSV-Kontoauszug hochladen (A-S10, externe Quelle für 5.1), Umsätze Umschlägen zuordnen,
 // Vorschläge für Raten bestätigen (DS-10: zählt erst nach Bestätigung).
 
-import { h, karte, feld, knopf, leseDatei, herunterladen } from "../dom.js";
+import { h, karte, feld, knopf, leseDatei, herunterladen, unterkopf } from "../dom.js";
 import { zerlege, findeKopfzeile, erkenneSpalten, wandleUm, pruefeDoppelte, saldoAusDatei, alsCSV } from "../../kern/csv.js";
 import { vorschlagVerknuepfung, istMoeglicheRate, umschlagNachRegel, kurzname } from "../../kern/erkennung.js";
 import { referenz, umsaetzeImMonat } from "../../kern/budget.js";
@@ -19,7 +19,7 @@ export function umsaetze(ctx, r) {
   const heute = ctx.heute();
   const monat = /^\d{4}-\d{2}$/.test(r.abfrage.get("monat") || "") ? r.abfrage.get("monat") : monatVon(heute);
   const nurOhne = r.abfrage.get("filter") === "ohne";
-  return h("div", {},
+  return h("div", {}, unterkopf("Umsätze"),
     vorschau ? vorschauKarte(ctx) : importKarte(ctx),
     vorschlaegeKarte(ctx),
     listeKarte(ctx, monat, nurOhne),
