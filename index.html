@@ -1,0 +1,38 @@
+<!doctype html>
+<!--
+  ShopWell · Prototyp (Stufe 3, P-11). Web-App ohne Server: Alle Angaben bleiben im Browser auf diesem Gerät.
+  Code von Claude auf Wunsch von Niklas (23.12.2026), offengelegt nach P-08.
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#1f5f5b">
+  <meta name="description" content="ShopWell: Spielraum, Raten und Umschläge im Überblick – vor dem Kauf.">
+  <title>ShopWell</title>
+  <link rel="stylesheet" href="src/ui/app.css">
+</head>
+<body>
+  <header class="kopf">
+    <a href="#/" class="marke">ShopWell</a>
+    <span class="unterzeile">Pause before you pay · Prototyp</span>
+  </header>
+
+  <main id="inhalt" tabindex="-1">
+    <noscript><p class="karte">ShopWell braucht JavaScript.</p></noscript>
+  </main>
+
+  <div id="meldung" role="status" aria-live="polite" hidden></div>
+
+  <nav aria-label="Hauptnavigation">
+    <a href="#/" data-nav=""><span aria-hidden="true">◎</span>Übersicht</a>
+    <a href="#/umschlaege" data-nav="umschlaege"><span aria-hidden="true">✉︎</span>Umschläge</a>
+    <a href="#/raten" data-nav="raten"><span aria-hidden="true">▤</span>Raten</a>
+    <a href="#/umsaetze" data-nav="umsaetze"><span aria-hidden="true">⇅</span>Umsätze</a>
+    <a href="#/mehr" data-nav="mehr"><span aria-hidden="true">⋯</span>Mehr</a>
+  </nav>
+
+  <script type="module" src="src/ui/app.js"></script>
+</body>
+</html>

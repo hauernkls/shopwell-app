@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ShopWell Tests</title></head>
+<body>
+  <h1>Tests des Rechenkerns</h1>
+  <pre id="ausgabe"></pre>
+  <script>
+    globalThis.print = (...t) => { document.getElementById("ausgabe").textContent += t.join(" ") + "\n"; };
+  </script>
+  <script type="module" src="run.mjs"></script>
+</body>
+</html>
