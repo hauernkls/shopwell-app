@@ -1,5 +1,5 @@
 // Kalenderdatei nach iCalendar (RFC 5545). Die Kalender-App des Geräts erinnert an Fälligkeiten.
-// DS-13: Erinnerungen ohne Inhalte. Betrag und Anbieter stehen nur im Titel, wenn die Person das einschaltet.
+// DS-9: Erinnerungen ohne Inhalte. Betrag und Anbieter stehen nur im Titel, wenn die Person das einschaltet.
 
 import { plusTage } from "./datum.js";
 

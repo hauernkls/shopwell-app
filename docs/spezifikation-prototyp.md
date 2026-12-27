@@ -23,7 +23,7 @@ Auswertungs-Code für den Nutzertest (nur Anzahlen, `src/kern/messung.js`), Vorf
 
 Zusätzlich, weil billig und im Kern von ShopWell: „Kauf prüfen“ (Spielraum vor und nach dem Kauf, Sofortzahlung,
 Ratenkauf und später bezahlen nebeneinander, A-S2), Vorschläge aus Umsätzen (Rate erkannt, Abo erkannt; zählen erst
-nach Bestätigung, DS-10), Sicherung und Export (JSON, CSV, iCalendar; M-S2).
+nach Bestätigung, DS-6), Sicherung und Export (JSON, CSV, iCalendar; M-S2).
 
 ## Nicht im Prototyp
 

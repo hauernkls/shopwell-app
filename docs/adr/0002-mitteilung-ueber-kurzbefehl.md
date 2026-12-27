@@ -18,7 +18,7 @@
   - (−) Die Mitteilung zeigt den **zuletzt übertragenen** Stand, nicht den Stand in Echtzeit. Gegenmaßnahme:
     Zeitstempel in der Mitteilung, Hinweis in der Übersicht.
   - (−) Die Einrichtung ist Handarbeit (ca. 5 Minuten); iOS erlaubt nicht, Automationen von außen anzulegen.
-  - (−) Die Mitteilung enthält Beträge. Das weicht von DS-13 ab (Benachrichtigungen ohne Inhalte), weil die
+  - (−) Die Mitteilung enthält Beträge. Das weicht von DS-9 ab (Benachrichtigungen ohne Inhalte; bis 27.12.2026 DS-13, dort seit TE-39 als Ausnahme aufgenommen), weil die
     Anforderung den Spielraum in der Mitteilung verlangt. Gegenmaßnahme: Vorschau nur „Wenn entsperrt“ (Schritt 4
     im Assistenten).
   - (−) Nur iPhone. Android hat keine vergleichbare Automation ohne eigene App.

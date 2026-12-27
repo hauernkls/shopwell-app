@@ -1,5 +1,5 @@
 // Vorschläge aus Umsätzen. Ein Vorschlag zählt erst, wenn die Person ihn bestätigt
-// (Prüfstatus offen → bestätigt, DS-10 und E91). Nichts wird automatisch übernommen.
+// (Prüfstatus offen → bestätigt, DS-6 und E91). Nichts wird automatisch übernommen.
 
 import { normiere } from "./csv.js";
 import { termine, statusTermin } from "./faelligkeiten.js";

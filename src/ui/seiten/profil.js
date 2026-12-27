@@ -1,5 +1,5 @@
 // Profil: Name, Kontostand, Einkommen, Umrechnung, Pause, Auswertung für den Test, Sicherung und Export (M-S2),
-// Löschen (DS-14).
+// Löschen (DS-10).
 
 import { h, karte, feld, knopf, herunterladen, leseDatei, maskottchen, schalter } from "../dom.js";
 import { auswertungsCode, zusammenfassung } from "../../kern/messung.js";

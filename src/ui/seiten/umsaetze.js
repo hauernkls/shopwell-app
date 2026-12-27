@@ -1,5 +1,5 @@
 // Umsätze: CSV-Kontoauszug hochladen (A-S10, externe Quelle für 5.1), Umsätze Umschlägen zuordnen,
-// Vorschläge für Raten bestätigen (DS-10: zählt erst nach Bestätigung).
+// Vorschläge für Raten bestätigen (DS-6: zählt erst nach Bestätigung).
 
 import { h, karte, feld, knopf, leseDatei, herunterladen, unterkopf } from "../dom.js";
 import { zerlege, findeKopfzeile, erkenneSpalten, wandleUm, pruefeDoppelte, saldoAusDatei, alsCSV } from "../../kern/csv.js";

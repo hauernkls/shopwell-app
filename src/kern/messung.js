@@ -1,4 +1,4 @@
-// Messung für den Nutzertest (Plan Businessplan §6.4, H3', H4, H5; Teil 3 VT9).
+// Messung für den Nutzertest (Plan Businessplan §6.4, H3', H4, H5; Teil 3 VT2).
 // Nur Anzahlen, keine Beträge, keine Namen, keine Texte. Die Person sieht den Code und teilt ihn selbst.
 
 import { zustandBedenkzeit } from "./kaufentscheidung.js";
