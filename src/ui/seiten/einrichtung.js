@@ -148,7 +148,7 @@ function pause(ctx) {
   return h("div", {},
     maskottchen(120),
     h("h1", {}, "Fast geschafft."),
-    h("p", { class: "leise" }, "Letzter Schritt: Wenn du eine Shopping-App öffnest, zeigt dein iPhone deinen Spielraum. Das richtest du einmal in der App „Kurzbefehle“ ein, ca. 5 Minuten. ShopWell führt dich durch."),
+    h("p", { class: "leise" }, "Letzter Schritt: Wenn du eine Shopping-App öffnest, zeigt dein iPhone deinen Spielraum. Das richtest du einmal in der App „Kurzbefehle“ ein, mit fertigen Kurzbefehlen in wenigen Minuten. ShopWell führt dich durch."),
     h("div", { class: "knoepfe stapel" },
       knopf("Pause jetzt einrichten", () => fertig("#/blocker"), "breit"),
       knopf("Später", () => fertig("#/"), "breit zweit")));

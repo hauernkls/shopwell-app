@@ -2,7 +2,8 @@
 // Assistent in fünf Schritten. ShopWell sperrt nichts: Die Pause ist freiwillig und jederzeit abschaltbar (M-E1).
 
 import { h, karte, knopf, istIPhone, unterkopf } from "../dom.js";
-import { mitteilungstext, mitteilungsinhalt, uebertragungsUrl, istVeraltet, KURZBEFEHL_NAME, DATEINAME } from "../../kern/kurzbefehl.js";
+import { mitteilungstext, mitteilungsinhalt, uebertragungsUrl, istVeraltet, KURZBEFEHL_NAME, DATEINAME,
+  KURZBEFEHL_LINKS, KURZBEFEHL_MITTEILUNG, KURZBEFEHL_PAUSE, SPERRZEIT_DATEI } from "../../kern/kurzbefehl.js";
 
 const VORSCHLAG_APPS = ["Amazon", "Zalando", "SHEIN", "Temu", "ABOUT YOU", "eBay", "Vinted", "OTTO", "H&M", "AliExpress", "Klarna", "PayPal"];
 
@@ -93,43 +94,56 @@ export function blocker(ctx) {
     appWahl,
     h("p", { class: "leise" }, "Andere Apps wählst du in Schritt 3 direkt in „Kurzbefehle“ aus."));
 
-  const s2 = schritt(ctx, 2, "kurzbefehl", `Kurzbefehl „${KURZBEFEHL_NAME}“ anlegen`,
-    h("p", {}, "Dieser Kurzbefehl speichert deinen Stand in einer kleinen Textdatei. ShopWell startet ihn, wenn du „Stand übertragen“ tippst."),
+  const laden = (url, text, klasse = "knopf") => h("a", { class: klasse, href: url, target: "_blank", rel: "noopener" }, text);
+
+  const s2 = schritt(ctx, 2, "kurzbefehl", "Kurzbefehle laden",
+    h("p", {}, "ShopWell nutzt fertige Kurzbefehle. Tippe auf einen Knopf, dann in „Kurzbefehle“ auf ", h("strong", {}, "„Kurzbefehl hinzufügen“"), " und komm zurück zu Safari."),
     h("ol", { class: "schritte" },
-      h("li", {}, "Öffne die App ", h("strong", {}, "Kurzbefehle"), ", Tab „Kurzbefehle“, oben rechts ", h("strong", {}, "+"), "."),
-      h("li", {}, "Tippe oben auf den Namen und nenne ihn genau ", code(KURZBEFEHL_NAME), " ", kopieren(ctx, KURZBEFEHL_NAME)),
-      h("li", {}, "Suche die Aktion ", h("strong", {}, "„Datei sichern“"), " (englisch „Save File“) und tippe sie an."),
-      h("li", {}, "Tippe in der Aktion auf das blaue Feld und wähle ", h("strong", {}, "„Kurzbefehleingabe“"), ". Erscheint oben „Eingabe empfangen“, stell dort ", h("strong", {}, "Text"), " ein."),
-      h("li", {}, "Klappe die Aktion mit ", h("strong", {}, "›"), " auf: ", h("strong", {}, "„Fragen, wo gesichert werden soll“ aus"), ", Unterpfad ", code(DATEINAME), " ", kopieren(ctx, DATEINAME), ", ", h("strong", {}, "„Überschreiben, falls vorhanden“ an"), "."),
-      h("li", {}, "Tippe auf ", h("strong", {}, "Fertig"), ". Komm zurück in Safari zu ShopWell."),
-      h("li", {}, "Teste es: Tippe unten auf „Stand übertragen“. Das iPhone öffnet kurz „Kurzbefehle“ und springt zurück. Dann erscheint oben „Stand übertragen.“"),
-    ),
+      h("li", {}, h("strong", {}, KURZBEFEHL_NAME), " brauchst du immer: Er speichert deinen Stand, wenn du in ShopWell „Stand übertragen“ tippst. ",
+        laden(KURZBEFEHL_LINKS.stand, `„${KURZBEFEHL_NAME}“ laden`)),
+      h("li", {}, "Dazu ", h("strong", {}, "einen"), " der beiden:",
+        h("ul", {},
+          h("li", {}, h("strong", {}, KURZBEFEHL_MITTEILUNG), ": zeigt deinen Spielraum als Mitteilung, du bleibst in der Shopping-App. ",
+            laden(KURZBEFEHL_LINKS.mitteilung, `„${KURZBEFEHL_MITTEILUNG}“ laden`)),
+          h("li", {}, h("strong", {}, KURZBEFEHL_PAUSE), ": zeigt die Mitteilung und öffnet danach „Kurz durchatmen“ in ShopWell. Wechselst du innerhalb von 5 Minuten zurück zur Shopping-App, kommt keine zweite Pause. ",
+            laden(KURZBEFEHL_LINKS.pause, `„${KURZBEFEHL_PAUSE}“ laden`, "knopf zweit"))))),
+    h("p", {}, "Teste es: Tippe auf „Stand übertragen“. Das iPhone öffnet kurz „Kurzbefehle“ und springt zurück. Dann erscheint oben „Stand übertragen.“"),
     h("div", { class: "knoepfe" }, knopf("Stand übertragen (Test)", () => uebertragen(ctx))),
     k.letzteUebertragung ? h("p", { class: "leise" }, `Zuletzt übertragen: ${k.letzteUebertragung.replace("T", " um ")} Uhr.`) : null,
+    h("details", {}, h("summary", {}, `„${KURZBEFEHL_NAME}“ ohne Link anlegen`),
+      h("ol", { class: "schritte" },
+        h("li", {}, "Öffne die App ", h("strong", {}, "Kurzbefehle"), ", Tab „Kurzbefehle“, oben rechts ", h("strong", {}, "+"), "."),
+        h("li", {}, "Tippe oben auf den Namen und nenne ihn genau ", code(KURZBEFEHL_NAME), " ", kopieren(ctx, KURZBEFEHL_NAME)),
+        h("li", {}, "Suche die Aktion ", h("strong", {}, "„Datei sichern“"), " (englisch „Save File“) und tippe sie an."),
+        h("li", {}, "Tippe in der Aktion auf das blaue Feld und wähle ", h("strong", {}, "„Kurzbefehleingabe“"), ". Erscheint oben „Eingabe empfangen“, stell dort ", h("strong", {}, "Text"), " ein."),
+        h("li", {}, "Klappe die Aktion mit ", h("strong", {}, "›"), " auf: ", h("strong", {}, "„Nach Speicherort fragen“ aus"), ", Unterpfad nur ", code(DATEINAME), " ", kopieren(ctx, DATEINAME), " (ohne „Shortcuts/“ davor), ", h("strong", {}, "„Überschreiben, falls Datei besteht“ an"), "."),
+        h("li", {}, "Tippe auf ", h("strong", {}, "Fertig"), "."))),
     h("details", {}, h("summary", {}, "Es klappt nicht"),
       h("ul", {},
         h("li", {}, `Meldung „Kurzbefehl nicht gefunden“: Der Name muss genau „${KURZBEFEHL_NAME}“ sein, mit Leerzeichen und großem S.`),
         h("li", {}, "Es passiert nichts: Erlaube Safari, „Kurzbefehle“ zu öffnen (Rückfrage beim ersten Mal)."),
-        h("li", {}, `Prüfen, ob die Datei da ist: App „Dateien“ → iCloud Drive → Shortcuts → ${DATEINAME}. Ohne iCloud Drive liegt der Ordner unter „Auf meinem iPhone“.`))));
+        h("li", {}, "Ein Link öffnet nicht „Kurzbefehle“: Prüfe, ob die App „Kurzbefehle“ installiert ist (App Store)."),
+        h("li", {}, `Prüfen, ob die Datei da ist: App „Dateien“ → iCloud Drive → Shortcuts → ${DATEINAME}. Ohne iCloud Drive liegt der Ordner unter „Auf meinem iPhone“. Liegt sie in „Shortcuts/Shortcuts“, steht im Unterpfad „Shortcuts/“ zu viel.`))));
 
   const appsText = (k.apps || []).length ? k.apps.join(", ") : "deine Shopping-Apps";
   const s3 = schritt(ctx, 3, "automation", "Automation „App wird geöffnet“ anlegen",
-    h("p", {}, "Die Automation liest die Datei, sobald du eine Shopping-App öffnest, und zeigt sie als Mitteilung."),
+    h("p", {}, "Automationen lassen sich nicht als Link teilen. Du legst nur den Auslöser an, den Rest erledigt der geladene Kurzbefehl."),
     h("ol", { class: "schritte" },
       h("li", {}, "In „Kurzbefehle“ den Tab ", h("strong", {}, "Automation"), " öffnen, dann ", h("strong", {}, "+"), " bzw. „Neue Automation“."),
       h("li", {}, "Wähle ", h("strong", {}, "App"), ". Tippe auf „Auswählen“ und kreuze ", h("strong", {}, appsText), " an. Fertig."),
       h("li", {}, h("strong", {}, "„Wird geöffnet“"), " anlassen. Wähle ", h("strong", {}, "„Sofort ausführen“"), " und schalte ", h("strong", {}, "„Bei Ausführung benachrichtigen“ aus"), ". (Vor iOS 17: „Vor dem Ausführen fragen“ ausschalten.)"),
-      h("li", {}, "Weiter → ", h("strong", {}, "„Neuer leerer Kurzbefehl“"), "."),
-      h("li", {}, "Aktion ", h("strong", {}, "„Datei abrufen“"), " (englisch „Get File“) hinzufügen: Ordner ", h("strong", {}, "Shortcuts"), ", Pfad ", code(DATEINAME), " ", kopieren(ctx, DATEINAME), ", „Fehler, falls nicht gefunden“ aus."),
-      h("li", {}, "Aktion ", h("strong", {}, "„Text aus Eingabe abrufen“"), " (englisch „Get Text from Input“) hinzufügen."),
-      h("li", {}, "Aktion ", h("strong", {}, "„Mitteilung anzeigen“"), " (englisch „Show Notification“) hinzufügen. Tippe auf den Text der Mitteilung und setze die Variable ", h("strong", {}, "„Text“"), " ein. Als Titel passt ", code("ShopWell"), "."),
-      h("li", {}, "Tippe auf ", h("strong", {}, "Fertig"), "."),
+      h("li", {}, "Tippe auf ", h("strong", {}, "Weiter"), " und wähle in der Liste ", h("strong", {}, `„${KURZBEFEHL_MITTEILUNG}“`), " oder ", h("strong", {}, `„${KURZBEFEHL_PAUSE}“`), "."),
+      h("li", {}, "Steht dort keine Liste: ", h("strong", {}, "„Neuer leerer Kurzbefehl“"), " → Aktion ", h("strong", {}, "„Kurzbefehl ausführen“"), " → den geladenen Kurzbefehl wählen → ", h("strong", {}, "Fertig"), "."),
     ),
-    h("details", {}, h("summary", {}, "Stärkere Pause: „Kurz durchatmen“ öffnen"),
-      h("p", {}, "Füge am Ende die Aktion „URL öffnen“ mit dieser Adresse hinzu. Dann öffnet sich nach der Mitteilung die Pause-Seite: Du wählst, was du vorhast, und entscheidest, ob du weiter shoppst. Für eine einzelne App kannst du ihren Namen ans Ende schreiben, z. B. …app=Zalando."),
-      h("p", {}, code(pauseUrl), " ", kopieren(ctx, pauseUrl)),
-      h("p", { class: "hilfe" }, "Bekannte Grenze: Wechselst du danach zurück zur Shopping-App, startet die Automation erneut. Dann einfach noch einmal „Weiter zur App“ tippen. Wir messen im Test, wie störend das ist.")),
-    h("p", { class: "leise" }, "Die Namen der Aktionen können je nach iOS-Version leicht abweichen. Such in den Aktionen nach „Datei“, „Text“ und „Mitteilung“."));
+    h("details", {}, h("summary", {}, "Ohne Link: Aktionen von Hand"),
+      h("p", {}, "Statt eines geladenen Kurzbefehls kannst du die Aktionen direkt in die Automation setzen:"),
+      h("ol", { class: "schritte" },
+        h("li", {}, "„Datei aus Ordner abrufen“: Ordner ", h("strong", {}, "Shortcuts"), ", Pfad ", code(DATEINAME), " ", kopieren(ctx, DATEINAME), ", „Fehler, falls nicht gefunden“ aus."),
+        h("li", {}, "„Text aus Eingabe abrufen“."),
+        h("li", {}, "„Mitteilung anzeigen“ mit der Variable „Text“, Titel ", code("ShopWell"), ".")),
+      h("p", {}, "Für die stärkere Pause zusätzlich am Ende „URL öffnen“ mit ", code(pauseUrl), " ", kopieren(ctx, pauseUrl),
+        `. Dann braucht es vorne eine Sperrzeit, sonst startet die Pause bei jeder Rückkehr zur Shopping-App erneut: Zeitpunkt der letzten Pause in ${SPERRZEIT_DATEI} sichern und abbrechen, wenn er weniger als 5 Minuten zurückliegt („Zeit zwischen Daten“ ist zwischen -5 und 5). Einfacher ist der Link oben.`)),
+    h("p", { class: "leise" }, "Die Namen der Aktionen können je nach iOS-Version leicht abweichen."));
 
   const s4 = schritt(ctx, 4, "datenschutz", "Mitteilung nur entsperrt zeigen",
     h("p", {}, "Die Mitteilung enthält Beträge. Damit sie niemand auf dem Sperrbildschirm liest:"),

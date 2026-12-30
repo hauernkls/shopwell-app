@@ -10,6 +10,17 @@ import { bezugsgroessen, umrechnungText } from "./umrechnung.js";
 export const KURZBEFEHL_NAME = "ShopWell Stand";
 export const DATEINAME = "shopwell-stand.txt";
 
+/** Fertige Kurzbefehle als iCloud-Links (30.12.2026). Automationen lassen sich unter iOS nicht teilen;
+ *  die Person legt nur den Auslöser „App wird geöffnet“ an und wählt einen dieser Kurzbefehle. */
+export const KURZBEFEHL_LINKS = {
+  stand: "https://www.icloud.com/shortcuts/11db58b565cb40228737eafdc5661e37",
+  mitteilung: "https://www.icloud.com/shortcuts/111514fd18204fa59ca715a0bb8e4189",
+  pause: "https://www.icloud.com/shortcuts/5dd2487f9648430a9591fb71d47a153e",
+};
+export const KURZBEFEHL_MITTEILUNG = "ShopWell Mitteilung";
+export const KURZBEFEHL_PAUSE = "ShopWell Pause";
+export const SPERRZEIT_DATEI = "shopwell-pause-zeit.txt";
+
 /** Inhalt der Mitteilung ohne Zeitstempel (damit wir erkennen, ob sich etwas geändert hat). */
 export function mitteilungsinhalt(zustand, heuteISO) {
   const bis = stichtag(zustand, heuteISO);

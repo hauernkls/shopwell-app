@@ -125,6 +125,9 @@ keinAbsturz("nach Import");
 
 // 7. Pause einrichten: Stand übertragen und Rücksprung
 navigiere("#/blocker");
+for (const name of ["ShopWell Stand", "ShopWell Mitteilung", "ShopWell Pause"]) {
+  pruefe(seitentext().includes(`„${name}“ laden`), `Link zum Laden fehlt: ${name}`);
+}
 await knopfMit("Stand übertragen (Test)").click();
 pruefe(protokoll.href?.startsWith("shortcuts://x-callback-url/run-shortcut?name=ShopWell%20Stand"), `Kurzbefehl-Adresse: ${protokoll.href}`);
 navigiere("#/blocker?ergebnis=ok");

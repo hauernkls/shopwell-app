@@ -12,12 +12,18 @@
   2. **Automation „App wird geöffnet“** (gewählte Shopping-Apps, „Sofort ausführen“) liest die Datei und zeigt sie
      mit „Mitteilung anzeigen“.
   3. Die App führt durch die Einrichtung (`#/blocker`) und erinnert, wenn der übertragene Stand veraltet ist.
+  4. **Nachtrag 30.12.2026:** Die Kurzbefehle „ShopWell Stand“, „ShopWell Mitteilung“ und „ShopWell Pause“ gibt es
+     als iCloud-Links (`src/kern/kurzbefehl.js`). Die Person lädt sie und legt nur den Auslöser „App wird geöffnet“
+     an; Automationen lassen sich unter iOS nicht teilen. „ShopWell Pause“ öffnet nach der Mitteilung die
+     Pause-Seite und hat eine Sperrzeit von 5 Minuten, sonst startet die Pause bei jeder Rückkehr zur Shopping-App
+     erneut (Befund aus dem PoC, `docs/poc-ergebnis.md`, Prüfpunkt 5).
 - **Folgen:**
   - (+) Kein Server, keine Anmeldung, keine Angaben verlassen das Gerät (außer in die eigene iCloud, falls aktiv).
   - (+) Die Mitteilung erscheint, bevor die Shopping-App benutzt wird.
   - (−) Die Mitteilung zeigt den **zuletzt übertragenen** Stand, nicht den Stand in Echtzeit. Gegenmaßnahme:
     Zeitstempel in der Mitteilung, Hinweis in der Übersicht.
-  - (−) Die Einrichtung ist Handarbeit (ca. 5 Minuten); iOS erlaubt nicht, Automationen von außen anzulegen.
+  - (−) Die Automation ist Handarbeit; iOS erlaubt nicht, Automationen von außen anzulegen oder zu teilen. Seit
+    30.12.2026 bleibt nur der Auslöser, die Aktionen kommen per Link.
   - (−) Die Mitteilung enthält Beträge. Das weicht von DS-9 ab (Benachrichtigungen ohne Inhalte; bis 27.12.2026 DS-13, dort seit TE-39 als Ausnahme aufgenommen), weil die
     Anforderung den Spielraum in der Mitteilung verlangt. Gegenmaßnahme: Vorschau nur „Wenn entsperrt“ (Schritt 4
     im Assistenten).
