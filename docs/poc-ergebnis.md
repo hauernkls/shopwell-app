@@ -1,6 +1,6 @@
 # PoC-Ergebnis: Kurzbefehl und Browser-Speicher auf dem iPhone
 
-**Datum:** 30.12.2026 · **Getestet von:** Niklas · **Gerät:** iPhone, Modell offen · **Browser:** Safari 27.2 (laut Kennung) · **iOS-Version:** offen
+**Datum:** 30.12.2026 · **Getestet von:** Niklas · **Gerät:** iPhone 13 Pro · **Browser:** Safari 27.2 (laut Kennung) · **iOS-Version:** neueste für das Gerät verfügbare
 **Shop-App:** Amazon · **Kurzbefehl zum Laden:** https://www.icloud.com/shortcuts/3313d02525664c3586fbaa675b8411a3
 (den Auslöser „App wird geöffnet“ legt man selbst an; Automationen lassen sich nicht teilen)
 **Seite:** https://hauernkls.github.io/shopwell-app/poc/?quelle=kurzbefehl

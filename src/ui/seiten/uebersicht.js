@@ -107,7 +107,7 @@ function hinweise(ctx, heute) {
   if (!k.schritte.fertig) {
     teile.push(h("a", { class: "hinweis eintrag ohne-avatar", href: "#/blocker" },
       h("span", {}, h("span", { class: "titel" }, "Pause vor Shopping-Apps einrichten"), h("br"),
-        h("span", { class: "unter" }, "Dein iPhone zeigt dann beim Öffnen einer Shopping-App deinen Spielraum. Ca. 5 Minuten.")),
+        h("span", { class: "unter" }, "Dein iPhone zeigt dann beim Öffnen einer Shopping-App deinen Spielraum. Mit fertigen Kurzbefehlen in wenigen Minuten.")),
       h("span", { class: "betrag" }, "›")));
   } else if (istVeraltet(z, heute)) {
     teile.push(h("div", { class: "hinweis" }, h("p", {}, "Dein Spielraum hat sich geändert. Die Mitteilung vor Shopping-Apps zeigt noch den alten Stand."),
